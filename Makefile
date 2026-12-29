@@ -1,7 +1,7 @@
 STACKSIZE		= 256k
 OPTIMISATION		= -O2 -fomit-frame-pointer
 CPU			= -m68020-60
-LIB			= -lgem -lldg
+LIB			= -lgem -lldg -lm
 CFLAGS			= $(CPU) $(OPTIMISATION) -DDEBUG -DUSE_ASM -Wall -Wshadow -I.
 
 DESK_OBJ		= desktop/desktop.o desktop/scan_desktop.o

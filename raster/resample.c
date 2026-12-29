@@ -2,8 +2,10 @@
 #include "mfdb.h"
 #include "pic_load.h"
 #include <math.h>
-#include <bits/math-68881.h>
 
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
 
 #define MagickEpsilon  1.0e-6
 
@@ -266,6 +268,9 @@ int16 smooth_resize( MFDB *source_image, MFDB *resized_image, APPVar *app)
     	{ Lanczos, 		3.0f}
 	};
 	
+	int16 filter_idx = app->pref.smooth_thumbnail;
+ 	if( filter_idx < 1 || filter_idx > 6)
+ 		filter_idx = 6; /* Fallback: Lanczos */
     algo		 = filters[app->pref.smooth_thumbnail].function;
     algo_support = filters[app->pref.smooth_thumbnail].support;
     

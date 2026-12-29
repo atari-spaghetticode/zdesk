@@ -5,7 +5,6 @@
 #include "winfile/WinFile.h"
 #include "icon/icon.h"
 #include "misc.h"
-#include "raster/resample.h"
 
 static int16 __CDECL redraw_desktop(PARMBLK *pblk)
 {

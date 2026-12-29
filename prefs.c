@@ -427,7 +427,7 @@ loop:
 		
 		/* desktop */
 
-		if ( fscanf( inffile, "desk_pic_mode=%d ", &pref->desk_pic_mode) == 1)
+		if ( fscanf( inffile, "desk_pic_mode=%hd ", &pref->desk_pic_mode) == 1)
  		{
  			valid_entry_found = TRUE;
  			continue;
