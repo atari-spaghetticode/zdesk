@@ -77,6 +77,7 @@ void WinFile_Rubberbox( WINDOW *win, GRECT *file_area, GRECT *win_area, APPVar *
 	delete_rect.y2 = delete_rect.y1 = write_rect.y1 = app->my;
 	delete_rect.x2 = delete_rect.x1 = write_rect.x1 = app->mx;
 	
+	while( !mt_wind_update( BEG_UPDATE, app->aes_global));
 	while( !mt_wind_update (BEG_MCTRL, app->aes_global));
 
 	do
@@ -165,5 +166,6 @@ void WinFile_Rubberbox( WINDOW *win, GRECT *file_area, GRECT *win_area, APPVar *
     Draw_Rubberbox( win, file_area, &delete_rect, app);
 
 	mt_wind_update( END_MCTRL, app->aes_global);
+	mt_wind_update( END_UPDATE, app->aes_global);
 }
 
