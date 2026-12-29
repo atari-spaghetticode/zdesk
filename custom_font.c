@@ -36,7 +36,7 @@ int16 CDECL draw_text( int16 xf, int16 yf, int16 txt_w, int16 color, int16 shado
 		}	
 	}
 	
-	if(( txt_width == 0) || ( str[0] == '\0') || ( txt_width > 1000))
+	if(( txt_width == 0) || ( str[0] == '\0') || ( txt_width > 4096))
 		return txt_width;
 	
 	app->pxy[0] = 0;

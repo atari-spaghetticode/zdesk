@@ -69,9 +69,17 @@ int	rename_dir_in_fullpath( WINDOW *win, TAB *tab, char *path_to_dir, char *dir,
 			redraw_tabbar( win, NULL, app);
 	}	
 	
-	strcpy( txt_buffer, c1);
-	strcpy( dir_position_txt, new_name);	
-	strcat( dir_position_txt, txt_buffer);
+	// Prüfen, ob der neue Gesamtpfad in fullpath (MAX_PATH) passt
+	size_t prefix_len = (size_t)(dir_position_txt - fullpath);
+	size_t new_name_len = strlen(new_name);
+	size_t suffix_len = strlen(c1);
+
+	if (prefix_len + new_name_len + suffix_len >= MAX_PATH)
+		return -1;
+
+	zstrncpy(txt_buffer, c1, MAX_PATH);
+	strcpy(dir_position_txt, new_name);
+	strcat(dir_position_txt, txt_buffer);
 
 	return dir_position_nbr;
 }
