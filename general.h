@@ -161,6 +161,7 @@ typedef struct
 	
 	/* desktop */
 	char 	desk_pic[MAX_PATH+MAXNAMLEN];
+	int16	desk_pic_mode;			/* 0 = tile, 1 = center, 2 = scale */
 	int 	desk_background_color;
 } PREFERENCE;	
 

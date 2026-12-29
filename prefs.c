@@ -74,6 +74,7 @@ void prefs_read( PREFERENCE *pref, APPVar *appl)
 	
 	/* desktop */
 	pref->desk_pic[0]					= '\0';
+	pref->desk_pic_mode					= 2;	/* Default: scale */
 	pref->desk_background_color			= LBLACK;	
 
 
@@ -265,7 +266,7 @@ loop:
 		
 		/* buttons and widgets */
 		
-		if ( fscanf( inffile, "pref->button_off_background=%d ", &pref->button_off_background) == 1)
+		if ( fscanf( inffile, "button_off_background=%d ", &pref->button_off_background) == 1)
 		{
 			valid_entry_found = TRUE;
 			continue;
@@ -425,6 +426,14 @@ loop:
 		
 		
 		/* desktop */
+
+		if ( fscanf( inffile, "desk_pic_mode=%d ", &pref->desk_pic_mode) == 1)
+ 		{
+ 			valid_entry_found = TRUE;
+ 			continue;
+ 		}
+	 	else
+ 		fseek( inffile, filepos, SEEK_SET);
 		
 		if ( fscanf( inffile, "desk_pic=%s ", pref->desk_pic) == 1)
 		{
@@ -550,6 +559,7 @@ void prefs_write( PREFERENCE *pref, APPVar *appl)
 	
 	/* desktop */
 	fprintf( inffile, "desk_pic=%s\r\n", pref->desk_pic);
+	fprintf( inffile, "desk_pic_mode=%d\r\n", pref->desk_pic_mode);
 	fprintf( inffile, "desk_background_color=%d\r\n", pref->desk_background_color);
 
 	fclose( inffile);
