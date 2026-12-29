@@ -223,10 +223,9 @@ void WinFile_New( char *current_fullpath_dir, char *new_dir, int16 x, int16 y, i
 
 	win->status |= WS_OPEN;
 
-	while( !mt_wind_get_grect( handle, WF_WORKXYWH, &win_position, app->aes_global));
+		while( !mt_wind_get_grect( handle, WF_WORKXYWH, &win_position, app->aes_global));
 	WinFile_Slider( win, ( int32)( win_position.g_h - widgets_height), app);
+
+	if( win->status & WS_TABBAR)
+		update_tabs( win, win_position.g_w - win->sidebar_width, app);
 }
-
-
-
-

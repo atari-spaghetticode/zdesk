@@ -278,7 +278,7 @@ void update_tabs( WINDOW *win, int16 tabbar_area_width, APPVar *app)
 	{	
 		int16 extra_space;
 		
-		for( i = win->nbr_tabs; i * MINIMAL_TAB_WIDTH > tab_width; i--);
+		for( i = win->nbr_tabs; i > 1 && (i * MINIMAL_TAB_WIDTH > tab_width); i--);
 		
 		extra_space = tab_width - ( i * MINIMAL_TAB_WIDTH);
 		wanted_width = MINIMAL_TAB_WIDTH + ( extra_space / i);
