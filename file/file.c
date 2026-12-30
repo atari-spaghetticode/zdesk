@@ -87,6 +87,13 @@ int32 scan_dir_file( TAB *tab, char *current_fullpath_dir, char *new_dir, APPVar
 	XATTR		file_xattr;
 	double		total_files_size = 0;
 	char 		new_fullpath_dir[MAX_PATH];
+	char		safe_new_dir[MAXNAMLEN];
+
+	if( new_dir != NULL)
+	{
+		zstrncpy( safe_new_dir, new_dir, MAXNAMLEN);
+		new_dir = safe_new_dir;
+	}
 
 	if( current_fullpath_dir != NULL)
 	{	

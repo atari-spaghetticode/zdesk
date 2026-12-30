@@ -45,14 +45,9 @@ int32 scan_desktop( TAB *tab, APPVar *app)
 	
 	if( mychdir( tab->directory) != 0)
 	{
-		error = ( int32)Dcreate( tab->directory);
-
-		if( error != 0L)
-			return error;
-
-		if( mychdir( tab->directory) != 0)
-			return error;			
-	}
+ 		if( Dcreate( tab->directory) == 0L)
+ 			mychdir( tab->directory);
+ 	}
 
 	/* read contents of directory and build list */
 	drives = Drvmap();
@@ -222,10 +217,56 @@ int32 scan_desktop( TAB *tab, APPVar *app)
 			column = 0;
 			row++;
 		}
-	}	
+	}
+
+		/* Gespeicherte Desktop-Icon-Positionen wiederherstellen */
+	{
+		char desk_inf[MAX_PATH], line[MAX_PATH + 32], saved_name[MAX_PATH];
+		int saved_x, saved_y, j;
+		FILE *fp;
+
+		zstrncpy(desk_inf, tab->directory, MAX_PATH - 15);
+		if (desk_inf[strlen(desk_inf) - 1] != '\\')
+			strcat(desk_inf, "\\");
+		strcat(desk_inf, "desktop.inf");
+
+		fp = fopen(desk_inf, "rb");
+		if (fp != NULL)
+		{
+			while (fgets(line, sizeof(line), fp) != NULL)
+			{
+				if (sscanf(line, "%d|%d|%[^\r\n]", &saved_x, &saved_y, saved_name) == 3)
+				{
+					for (j = 0; j < tab->nbr_icons; j++)
+					{
+						if (strcmp(tab->entry[j].name, saved_name) == 0)
+						{
+							/* Position innerhalb des Bildschirms halten */
+							if (saved_x < 0) saved_x = 0;
+							if (saved_y < 0) saved_y = 0;
+							if (saved_x > app->w - tab->entry[j].box_pos.g_w)
+								saved_x = MAX(0, app->w - tab->entry[j].box_pos.g_w);
+							if (saved_y > app->h - tab->entry[j].box_pos.g_h)
+								saved_y = MAX(0, app->h - tab->entry[j].box_pos.g_h);
+
+							tab->entry[j].box_pos.g_x = (int16)saved_x;
+							tab->entry[j].box_pos.g_y = (int16)saved_y;
+
+							tab->entry[j].icn_pos.g_x = tab->entry[j].box_pos.g_x + ((tab->w_u - tab->icon_size + 1) >> 1);
+							tab->entry[j].icn_pos.g_y = tab->entry[j].box_pos.g_y + app->y_space;
+
+							tab->entry[j].txt_pos.g_x = tab->entry[j].box_pos.g_x + ((tab->w_u - tab->entry[j].icon_txt_w + 1) >> 1);
+							tab->entry[j].txt_pos.g_y = tab->entry[j].box_pos.g_y + tab->h_u - app->y_space - app->hcell;
+							break;
+						}
+					}
+				}
+			}
+			fclose(fp);
+		}
+	}
 	
 	return 0L;
-
 
 abort:
 	if( tab->entry)

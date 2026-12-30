@@ -257,6 +257,9 @@ void set_icon( char *name, Entry *entry, APPVar *app)
 		return;
 	}
 
+	if( app->codecs.codecs_nbr <= 0)
+		return;
+
 	for( i = 0; i < app->codecs.codecs_nbr; i++)
 	{
 		plugin_name = app->codecs.codec_ptr[i]->infos;

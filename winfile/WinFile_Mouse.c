@@ -243,7 +243,44 @@ void WinFile_Mouse( WINDOW *win, APPVar *app)
 		{	
 			WinFile_Rubberbox( win, &file_area, &win_area, app);
 			break;
-		}	
+		}
+				else if(( win->handle == 0) && ( in_icn == TRUE || in_txt == TRUE) && (( mousex != app->mx) || ( mousey != app->my)))
+		{
+			GRECT old_box = tab->entry[i].box_pos;
+			int16 end_x, end_y;
+
+			while( !mt_wind_update( BEG_UPDATE, app->aes_global));
+			while( !mt_wind_update( BEG_MCTRL, app->aes_global));
+
+			mt_graf_mouse( FLAT_HAND, NULL, app->aes_global);
+
+			mt_graf_dragbox( old_box.g_w, old_box.g_h,
+							 old_box.g_x + file_area.g_x, old_box.g_y + file_area.g_y,
+							 file_area.g_x, file_area.g_y, file_area.g_w, file_area.g_h,
+							 &end_x, &end_y, app->aes_global);
+
+			mt_graf_mouse( ARROW, NULL, app->aes_global);
+
+			mt_wind_update( END_MCTRL, app->aes_global);
+			mt_wind_update( END_UPDATE, app->aes_global);
+
+			/* Neue Position relativ zum Desktop-Bereich setzen */
+			tab->entry[i].box_pos.g_x = end_x - file_area.g_x;
+			tab->entry[i].box_pos.g_y = end_y - file_area.g_y;
+
+			tab->entry[i].icn_pos.g_x = tab->entry[i].box_pos.g_x + (( tab->w_u - tab->icon_size + 1) >> 1);
+			tab->entry[i].icn_pos.g_y = tab->entry[i].box_pos.g_y + app->y_space;
+
+			tab->entry[i].txt_pos.g_x = tab->entry[i].box_pos.g_x + (( tab->w_u - tab->entry[i].icon_txt_w + 1) >> 1);
+			tab->entry[i].txt_pos.g_y = tab->entry[i].box_pos.g_y + tab->h_u - app->y_space - app->hcell;
+
+			/* Alten und neuen Icon-Bereich neu zeichnen */
+			redraw_area( win, file_area.g_x, file_area.g_y, &old_box, app);
+			redraw_area( win, file_area.g_x, file_area.g_y, &tab->entry[i].box_pos, app);
+
+			app->mbut = 0;
+			break;
+		}
 	}	
 }
 

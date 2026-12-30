@@ -139,6 +139,30 @@ void Desktop_Close(WINDOW *win, APPVar *app)
 	for (i = 0; i < tab->nbr_icons; i++)
 		delete_mfdb(&tab->entry[i].thumbnail);
 
+	/* Desktop-Icon-Positionen speichern */
+	{
+		char desk_inf[MAX_PATH];
+		FILE *fp;
+
+		zstrncpy(desk_inf, tab->directory, MAX_PATH - 15);
+		if (desk_inf[strlen(desk_inf) - 1] != '\\')
+			strcat(desk_inf, "\\");
+		strcat(desk_inf, "desktop.inf");
+
+		fp = fopen(desk_inf, "wb");
+		if (fp != NULL)
+		{
+			for (i = 0; i < tab->nbr_icons; i++)
+			{
+				fprintf(fp, "%d|%d|%s\r\n",
+					tab->entry[i].box_pos.g_x,
+					tab->entry[i].box_pos.g_y,
+					tab->entry[i].name);
+			}
+			fclose(fp);
+		}
+	}
+
 	if (tab->entry)
 		gfree((void *)tab->entry);
 
