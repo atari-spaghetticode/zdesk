@@ -54,6 +54,11 @@ TAB *WinFile_NewTab( WINDOW *win, char *current_fullpath_dir, char *new_dir, int
 	NewTab->sortingmode				= app->pref.sortingmode;
 	NewTab->sort_dirs_before_files	= app->pref.sort_dirs_before_files;
 	NewTab->view_mode				= app->pref.view_mode;
+	if( NewTab->view_mode == LIST_MODE)
+	{
+		NewTab->icon_size	= MINI_ICON_SIZE;
+		NewTab->h_u			= MAX( NewTab->icon_size, app->hcell) + ( app->y_space << 1);
+	}
 	NewTab->entry					= NULL;
 	NewTab->nbr_icons				= 0;
 	NewTab->scan_dir				= scan_dir_file;

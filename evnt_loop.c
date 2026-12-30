@@ -60,63 +60,92 @@ void EvntLoop( APPVar *app)
 		/* handle message events */
 		if( evnt_res & MU_MESAG)
 		{
-			if( app->aes_buff[0] == AP_TERM)
+			if (app->aes_buff[0] == AP_TERM)
 				quit = 1;
-			else if( app->aes_buff[0] == MN_SELECTED)
+			else if (app->aes_buff[0] == MN_SELECTED)
 			{
-				mt_menu_tnormal( app->menu_rsc, app->aes_buff[3], UNHIGHLIGHT, app->aes_global);
+				mt_menu_tnormal(app->menu_rsc, app->aes_buff[3], UNHIGHLIGHT, app->aes_global);
 
-				mt_wind_get( 0, WF_TOP, &top, &dum, &dum, &dum, app->aes_global);
-				win = WindHandle( app, top);
-				
-				switch( app->aes_buff[4])
+				mt_wind_get(0, WF_TOP, &top, &dum, &dum, &dum, app->aes_global);
+				win = WindHandle(app, top);
+
+				switch (app->aes_buff[4])
 				{
-					case MENU_BAR_TOOLBAR:
-						toggle_win_bar( win, WS_TOOLBAR, MENU_BAR_TOOLBAR, app);
-						break;
-					case MENU_BAR_PATHBAR:
-						toggle_win_bar( win, WS_PATHBAR, MENU_BAR_PATHBAR, app);
-						break;
-					case MENU_BAR_SIDEBAR:
-						toggle_win_bar( win, WS_SIDEBAR, MENU_BAR_SIDEBAR, app);
-						break;
-					case MENU_BAR_ABOUT:
-						open_about_box( app);
-						break;					
-					case MENU_BAR_NEW_BROWSER:
-						open_new_tab( NULL, app);
-						break;
-					case MENU_BAR_NEW_TAB:
-						open_new_tab( win, app);
-						break;		
-					case MENU_BAR_CLOSE_WIN:
-						if( win && ( win->handle != 0))
-							win->WinClose( win, app);
-						break;						
-					case MENU_BAR_CLOSE_TAB:
-						close_tab( win, NULL, app);
-						break;
-					case MENU_BAR_INFO:
-						open_info_box( win, app);	
-						break;						
-					case MENU_BAR_LIST:
-						show_as_list( win, app);
-						break;
-					case MENU_BAR_ICON:
-						show_as_icon( win, app);
-						break;
-					case MENU_BAR_INFOBAR:
-						show_infobar( win, app);
-						break;	
-					case MENU_BAR_TABBAR:	
-						show_tabbar( win, app);
-						break;
-					case MENU_BAR_QUIT:
-						quit = 1;
-						break;
-					default:
-						break;
-				}	
+				case MENU_BAR_UNSORTED:
+				case MENU_BAR_BY_NAME:
+				case MENU_BAR_BY_SIZE:
+				case MENU_BAR_BY_DATE:
+					if (win && (win->handle != 0) && win->selected_tab)
+					{
+						GRECT full_area, file_area;
+
+						if (win->selected_tab->sortingmode == app->aes_buff[4])
+							win->selected_tab->sort_descending = !win->selected_tab->sort_descending;
+						else
+						{
+							win->selected_tab->sortingmode = app->aes_buff[4];
+							win->selected_tab->sort_descending = FALSE;
+						}
+
+						app->pref.sortingmode = win->selected_tab->sortingmode;
+
+						if (app->aes_buff[4] == MENU_BAR_UNSORTED)
+							win->selected_tab->scan_dir(win->selected_tab, win->selected_tab->directory, "", app);
+						else
+							sort_entries(win->selected_tab);
+
+						set_menu_status(win, app);
+						WinFile_Calc_Areas(win, &full_area, &file_area, app);
+						*(GRECT *)&app->aes_buff[4] = full_area;
+						win->WinRedraw(win, app);
+					}
+					break;
+				case MENU_BAR_TOOLBAR:
+					toggle_win_bar(win, WS_TOOLBAR, MENU_BAR_TOOLBAR, app);
+					break;
+				case MENU_BAR_PATHBAR:
+					toggle_win_bar(win, WS_PATHBAR, MENU_BAR_PATHBAR, app);
+					break;
+				case MENU_BAR_SIDEBAR:
+					toggle_win_bar(win, WS_SIDEBAR, MENU_BAR_SIDEBAR, app);
+					break;
+				case MENU_BAR_ABOUT:
+					open_about_box(app);
+					break;
+				case MENU_BAR_NEW_BROWSER:
+					open_new_tab(NULL, app);
+					break;
+				case MENU_BAR_NEW_TAB:
+					open_new_tab(win, app);
+					break;
+				case MENU_BAR_CLOSE_WIN:
+					if (win && (win->handle != 0))
+						win->WinClose(win, app);
+					break;
+				case MENU_BAR_CLOSE_TAB:
+					close_tab(win, NULL, app);
+					break;
+				case MENU_BAR_INFO:
+					open_info_box(win, app);
+					break;
+				case MENU_BAR_LIST:
+					show_as_list(win, app);
+					break;
+				case MENU_BAR_ICON:
+					show_as_icon(win, app);
+					break;
+				case MENU_BAR_INFOBAR:
+					show_infobar(win, app);
+					break;
+				case MENU_BAR_TABBAR:
+					show_tabbar(win, app);
+					break;
+				case MENU_BAR_QUIT:
+					quit = 1;
+					break;
+				default:
+					break;
+				}
 			}
 			else
 			{

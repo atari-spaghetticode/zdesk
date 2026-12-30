@@ -49,39 +49,47 @@ void WinFile_Mouse( WINDOW *win, APPVar *app)
 		else if( tab->date_column_width && IS_IN( mousex, mousey, tab->name_column_width + tab->size_column_width + 3, 0, tab->date_column_width - 6, COLUMN_TITLE_HEIGHT))
 		{
 			new_sortingmode = MENU_BAR_BY_DATE;
-		}				
-		
-		if( new_sortingmode != tab->sortingmode)
-		{
-			win->edit.edition_mode = FALSE;
-			
-			if( tab->first_selected)
-			{
-				while( tab->first_selected)
-					remove_selected_entry( tab, tab->first_selected);
-				
-				update_infobar( win, &win_area, app);
-			}
-			
-			tab->sortingmode = new_sortingmode;
-			sort_entries( tab);
-			
-			file_area.g_y -= COLUMN_TITLE_HEIGHT;
-			file_area.g_h += COLUMN_TITLE_HEIGHT;	
-			
-			*(GRECT*)&app->aes_buff[4] = file_area;
-			win->WinRedraw( win, app);
 		}
 		else
 		{
+			/* Klick auf die 6px Trennlinie -> Spaltenbreite ändern */
 			if( win->edit.edition_mode == TRUE)
 				exit_edit_mode( win, tab->first_selected, file_area.g_x, file_area.g_y, app);
 			
 			file_area.g_y -= COLUMN_TITLE_HEIGHT;
 			file_area.g_h += COLUMN_TITLE_HEIGHT;	
 			
-			WinFile_Column_Sizer( win, mousex, mousey, &file_area, app);	
+			WinFile_Column_Sizer( win, mousex, mousey, &file_area, app);
+			return;
 		}
+		
+		win->edit.edition_mode = FALSE;
+		
+		if( tab->first_selected)
+		{
+			while( tab->first_selected)
+				remove_selected_entry( tab, tab->first_selected);
+			
+			update_infobar( win, &win_area, app);
+		}
+		
+		if( new_sortingmode == tab->sortingmode)
+			tab->sort_descending = !tab->sort_descending;
+		else
+		{
+			tab->sortingmode = new_sortingmode;
+			tab->sort_descending = FALSE;
+		}
+
+		app->pref.sortingmode = tab->sortingmode;
+		sort_entries( tab);
+		set_menu_status( win, app);
+		
+		file_area.g_y -= COLUMN_TITLE_HEIGHT;
+		file_area.g_h += COLUMN_TITLE_HEIGHT;	
+		
+		*(GRECT*)&app->aes_buff[4] = file_area;
+		win->WinRedraw( win, app);
 	}
 	else if( IS_IN( mousex, mousey, 0, 0, file_area.g_w, file_area.g_h))
 	{

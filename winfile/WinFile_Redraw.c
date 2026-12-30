@@ -5,7 +5,30 @@
 #include "icon/icon.h"
 #include "misc.h"
 
+static void draw_sort_triangle( int16 x, int16 y, int16 is_desc, int16 color, APPVar *app)
+{
+	int16 tri[6];
 
+	vsf_interior( app->vdi_handle, FIS_SOLID);
+	vsf_color( app->vdi_handle, color);
+
+	if( is_desc)
+	{
+		/* Pfeil nach unten (abwärts) */
+		tri[0] = x;     tri[1] = y;
+		tri[2] = x + 6; tri[3] = y;
+		tri[4] = x + 3; tri[5] = y + 3;
+	}
+	else
+	{
+		/* Pfeil nach oben (aufwärts) */
+		tri[0] = x + 3; tri[1] = y;
+		tri[2] = x;     tri[3] = y + 3;
+		tri[4] = x + 6; tri[5] = y + 3;
+	}
+
+	v_fillarea( app->vdi_handle, 3, tri);
+}
 
 inline void draw_column_title( WINDOW *win, GRECT *column_title_area, GRECT *clip, APPVar *app)
 {
@@ -63,6 +86,8 @@ inline void draw_column_title( WINDOW *win, GRECT *column_title_area, GRECT *cli
 		
 
 		draw_text( column_title_area->g_x + 5, txt_y, -1, title_color, ( app->pref.object_text_is_3D) ? title_shadow : -1, ( const char *)app->name_title, app);
+		if( tab->sortingmode == MENU_BAR_BY_NAME && tab->name_column_width > 30)
+ 			draw_sort_triangle( column_title_area->g_x + tab->name_column_width - 13, column_title_area->g_y + (( COLUMN_TITLE_HEIGHT - 4) >> 1), tab->sort_descending, title_color, app);
 	}
 
 	if( tab->size_column_width)
@@ -115,6 +140,8 @@ inline void draw_column_title( WINDOW *win, GRECT *column_title_area, GRECT *cli
 			txt_x = column_title_area->g_x + tab->name_column_width + tab->size_column_width - app->size_title_txt_w - 5;
 			
 			draw_text( txt_x, txt_y, -1, title_color, ( app->pref.object_text_is_3D) ? title_shadow : -1, ( const char *)app->size_title, app);
+	 		if( tab->sortingmode == MENU_BAR_BY_SIZE && ( txt_x - 12 > column_title_area->g_x + tab->name_column_width + 2))
+	 			draw_sort_triangle( txt_x - 12, column_title_area->g_y + (( COLUMN_TITLE_HEIGHT - 4) >> 1), tab->sort_descending, title_color, app);
 		}
 	}	
 	
@@ -168,6 +195,8 @@ inline void draw_column_title( WINDOW *win, GRECT *column_title_area, GRECT *cli
 			txt_x = column_title_area->g_x + tab->name_column_width + tab->size_column_width + tab->date_column_width - app->date_title_txt_w - 5;
 			
 			draw_text( txt_x, txt_y, -1, title_color, ( app->pref.object_text_is_3D) ? title_shadow : -1, ( const char *)app->date_title, app);
+			if( tab->sortingmode == MENU_BAR_BY_DATE && ( txt_x - 12 > column_title_area->g_x + tab->name_column_width + tab->size_column_width + 2))
+ 				draw_sort_triangle( txt_x - 12, column_title_area->g_y + (( COLUMN_TITLE_HEIGHT - 4) >> 1), tab->sort_descending, title_color, app);
 		}
 	}	
 	
@@ -203,6 +232,9 @@ inline void draw_background( WINDOW *win, GRECT *win_rect, GRECT *clip, APPVar *
 {
 	int16 pxy[4];	
 	TAB *tab = win->selected_tab;
+
+	vswr_mode( app->vdi_handle, MD_REPLACE);
+	vsf_interior( app->vdi_handle, FIS_SOLID);
 	
 	pxy[1] = clip->g_y;
 	pxy[3] = pxy[1] + clip->g_h - 1;	
@@ -211,7 +243,13 @@ inline void draw_background( WINDOW *win, GRECT *win_rect, GRECT *clip, APPVar *
 	{
 		pxy[0] = MAX( win_rect->g_x, clip->g_x);
 
-		if( tab->sortingmode == MENU_BAR_BY_NAME)
+		if( tab->sortingmode == MENU_BAR_UNSORTED)
+		{
+			pxy[2] = clip->g_x + clip->g_w - 1;
+			vsf_color( app->vdi_handle, ( int16)app->pref.win_background_color);
+			vr_recfl( app->vdi_handle, pxy);
+		}
+		else if( tab->sortingmode == MENU_BAR_BY_NAME)
 		{
 			pxy[2] = MIN( win_rect->g_x + tab->name_column_width, clip->g_x + clip->g_w) - 1;
 

@@ -1,58 +1,47 @@
 #include "general.h"
 #include "ztext.h"
 
+static int16 sort_desc = FALSE;
 
 static int cmp_entries_name( const void *obj_a, const void *obj_b)
 {
 	Entry *entry_a = (Entry *)obj_a;
 	Entry *entry_b = (Entry *)obj_b;
-	int cmp_val;
+	int cmp_val = strcasecmp( entry_a->name, entry_b->name);
 
-	cmp_val = strcasecmp( entry_a->name, entry_b->name);
-
-	return cmp_val;
+	return sort_desc ? -cmp_val : cmp_val;
 }
-
 
 static int cmp_entries_size( const void *obj_a, const void *obj_b)
 {
 	Entry *entry_a = (Entry *)obj_a;
 	Entry *entry_b = (Entry *)obj_b;
 	int cmp_val;
-	uint32 size_a, size_b;
 
-	size_a = entry_a->file_size;
-	size_b = entry_b->file_size;
-
-	if ( size_a < size_b)
+	if ( entry_a->file_size < entry_b->file_size)
 		cmp_val = -1;
-	else if ( size_a == size_b)
+	else if ( entry_a->file_size == entry_b->file_size)
 		cmp_val = 0;
 	else 
-		cmp_val = 1;	    	
+		cmp_val = 1;
 
-	return cmp_val;
+	return sort_desc ? -cmp_val : cmp_val;
 }
-
 
 static int cmp_entries_date( const void *obj_a, const void *obj_b)
 {
 	Entry *entry_a = (Entry *)obj_a;
 	Entry *entry_b = (Entry *)obj_b;
 	int cmp_val;
-	uint32 date_a, date_b;
 
-	date_a = entry_a->m_time;
-	date_b = entry_b->m_time;
-
-	if( date_a < date_b)
+	if( entry_a->m_time < entry_b->m_time)
 		cmp_val = -1;
-	else if( date_a == date_b)
+	else if( entry_a->m_time == entry_b->m_time)
 		cmp_val = 0;
 	else 
-		cmp_val = 1;	    	
+		cmp_val = 1;
 
-	return cmp_val;
+	return sort_desc ? -cmp_val : cmp_val;
 }
 
 
@@ -76,6 +65,8 @@ void sort_entries( TAB *tab)
 {
 	int16 nb_of_dirs = 0, nbr_icons = tab->nbr_icons;
 	Entry *entry = tab->entry;
+
+	sort_desc = tab->sort_descending;
 
 	if( nbr_icons < 2)
 		return;

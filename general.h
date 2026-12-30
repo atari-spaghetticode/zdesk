@@ -236,6 +236,7 @@ typedef struct _tab
 	int16		tab_icon;							/* The icon index for the tab				*/
 	char		directory[MAX_PATH];				/* current directory						*/	
 	int16		sortingmode;
+	int16		sort_descending;
 	int16		sort_dirs_before_files;
 	int16		view_mode;
 	int16		icon_size;							/* current icons size						*/

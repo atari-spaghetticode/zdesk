@@ -2,18 +2,13 @@
 #include "ztext.h"
 #include "winfile/WinFile.h"
 
-
-
-/*==================================================================================*
- * void set_menu_status:															*
- *		Set correctly the menu.														*
- *----------------------------------------------------------------------------------*
- * input:																			*
- * 		win			-> The window topped.											*
- * 		app			-> Application's descriptor.									*
- *----------------------------------------------------------------------------------*
- * return:  --																		*
- *==================================================================================*/
+/* Hilfsfunktion in menu.c (für set_menu_status) */
+static void set_sort_arrow( OBJECT *menu, int16 item, int16 is_active, int16 is_desc)
+{
+	char *str = menu[item].ob_spec.free_string;
+	if( str && str[0] != '\0')
+		str[0] = is_active ? ( is_desc ? '\002' : '\001') : ' ';
+}
 
 void set_menu_status( WINDOW *win, APPVar *app)
 {
@@ -48,8 +43,11 @@ void set_menu_status( WINDOW *win, APPVar *app)
 		mt_menu_icheck( app->menu_rsc, MENU_BAR_PATHBAR, UNCHECK, app->aes_global);
 		mt_menu_icheck( app->menu_rsc, MENU_BAR_SIDEBAR, UNCHECK, app->aes_global);
 		mt_menu_icheck( app->menu_rsc, MENU_BAR_TABBAR, UNCHECK, app->aes_global);
-		mt_menu_icheck( app->menu_rsc, MENU_BAR_INFOBAR, UNCHECK, app->aes_global);		
-	
+		mt_menu_icheck( app->menu_rsc, MENU_BAR_INFOBAR, UNCHECK, app->aes_global);
+
+		set_sort_arrow( app->menu_rsc, MENU_BAR_BY_NAME, FALSE, FALSE);
+		set_sort_arrow( app->menu_rsc, MENU_BAR_BY_SIZE, FALSE, FALSE);
+		set_sort_arrow( app->menu_rsc, MENU_BAR_BY_DATE, FALSE, FALSE);
 	}
 	else if( win->status & WS_FORM)
 	{	
@@ -82,7 +80,11 @@ void set_menu_status( WINDOW *win, APPVar *app)
 		mt_menu_icheck( app->menu_rsc, MENU_BAR_PATHBAR, UNCHECK, app->aes_global);
 		mt_menu_icheck( app->menu_rsc, MENU_BAR_SIDEBAR, UNCHECK, app->aes_global);
 		mt_menu_icheck( app->menu_rsc, MENU_BAR_TABBAR, UNCHECK, app->aes_global);
-		mt_menu_icheck( app->menu_rsc, MENU_BAR_INFOBAR, UNCHECK, app->aes_global);	
+		mt_menu_icheck( app->menu_rsc, MENU_BAR_INFOBAR, UNCHECK, app->aes_global);
+
+		set_sort_arrow( app->menu_rsc, MENU_BAR_BY_NAME, FALSE, FALSE);
+		set_sort_arrow( app->menu_rsc, MENU_BAR_BY_SIZE, FALSE, FALSE);
+		set_sort_arrow( app->menu_rsc, MENU_BAR_BY_DATE, FALSE, FALSE);
 	}		
 	else
 	{	
@@ -106,11 +108,16 @@ void set_menu_status( WINDOW *win, APPVar *app)
 		mt_menu_ienable( app->menu_rsc, MENU_BAR_INFOBAR, ENABLE, app->aes_global);
 		
 		mt_menu_icheck( app->menu_rsc, MENU_BAR_ICON, ( win->selected_tab->view_mode == ICON_MODE) ? CHECK : UNCHECK, app->aes_global);
-		mt_menu_icheck( app->menu_rsc, MENU_BAR_LIST, ( win->selected_tab->view_mode == MENU_BAR_LIST) ? CHECK : UNCHECK, app->aes_global);
+		mt_menu_icheck( app->menu_rsc, MENU_BAR_LIST, ( win->selected_tab->view_mode == LIST_MODE) ? CHECK : UNCHECK, app->aes_global);
 		mt_menu_icheck( app->menu_rsc, MENU_BAR_UNSORTED, ( win->selected_tab->sortingmode == MENU_BAR_UNSORTED) ? CHECK : UNCHECK, app->aes_global);
-		mt_menu_icheck( app->menu_rsc, MENU_BAR_BY_NAME, ( win->selected_tab->sortingmode == MENU_BAR_BY_NAME) ? CHECK : UNCHECK, app->aes_global);
-		mt_menu_icheck( app->menu_rsc, MENU_BAR_BY_SIZE, ( win->selected_tab->sortingmode == MENU_BAR_BY_SIZE) ? CHECK : UNCHECK, app->aes_global);
-		mt_menu_icheck( app->menu_rsc, MENU_BAR_BY_DATE, ( win->selected_tab->sortingmode == MENU_BAR_BY_DATE) ? CHECK : UNCHECK, app->aes_global);
+		mt_menu_icheck( app->menu_rsc, MENU_BAR_BY_NAME, UNCHECK, app->aes_global);
+		mt_menu_icheck( app->menu_rsc, MENU_BAR_BY_SIZE, UNCHECK, app->aes_global);
+		mt_menu_icheck( app->menu_rsc, MENU_BAR_BY_DATE, UNCHECK, app->aes_global);
+
+		set_sort_arrow( app->menu_rsc, MENU_BAR_BY_NAME, ( win->selected_tab->sortingmode == MENU_BAR_BY_NAME), win->selected_tab->sort_descending);
+		set_sort_arrow( app->menu_rsc, MENU_BAR_BY_SIZE, ( win->selected_tab->sortingmode == MENU_BAR_BY_SIZE), win->selected_tab->sort_descending);
+		set_sort_arrow( app->menu_rsc, MENU_BAR_BY_DATE, ( win->selected_tab->sortingmode == MENU_BAR_BY_DATE), win->selected_tab->sort_descending);
+
 		mt_menu_icheck( app->menu_rsc, MENU_BAR_TOOLBAR, ( win->status & WS_TOOLBAR) ? CHECK : UNCHECK, app->aes_global);
 		mt_menu_icheck( app->menu_rsc, MENU_BAR_PATHBAR, ( win->status & WS_PATHBAR) ? CHECK : UNCHECK, app->aes_global);
 		mt_menu_icheck( app->menu_rsc, MENU_BAR_SIDEBAR, ( win->status & WS_SIDEBAR) ? CHECK : UNCHECK, app->aes_global);
@@ -374,7 +381,7 @@ void show_infobar( WINDOW *win, APPVar *app)
  * return:  --																		*
  *==================================================================================*/
 
- void show_tabbar( WINDOW *win, APPVar *app)
+void show_tabbar( WINDOW *win, APPVar *app)
 {
 	toggle_win_bar( win, WS_TABBAR, MENU_BAR_TABBAR, app);
 }
