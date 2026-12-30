@@ -222,6 +222,7 @@ void show_as_list( WINDOW *win, APPVar *app)
 		return;	
 	
 	tab = win->selected_tab;
+	app->pref.view_mode = LIST_MODE;
 	
 	WinFile_Calc_Areas( win, NULL, &file_area, app);
 
@@ -274,6 +275,7 @@ void show_as_icon( WINDOW *win, APPVar *app)
 		return;
 	
 	tab = win->selected_tab;
+	app->pref.view_mode = ICON_MODE;
 	
 	tab->view_mode	= ICON_MODE;
 	tab->icon_size	= STANDARD_ICON_SIZE;
@@ -326,6 +328,7 @@ void show_infobar( WINDOW *win, APPVar *app)
 	if( win->status & WS_INFOBAR)
 	{
 		win->status &= ~WS_INFOBAR;
+		app->pref.show_infobar = FALSE;
 		mt_menu_icheck( app->menu_rsc, MENU_BAR_INFOBAR, UNCHECK, app->aes_global);
 		
 		WinFile_Calc_Areas( win, &full_area, &file_area, app);
@@ -345,6 +348,7 @@ void show_infobar( WINDOW *win, APPVar *app)
 	else
 	{
 		win->status |= WS_INFOBAR;
+		app->pref.show_infobar = TRUE;
 		mt_menu_icheck( app->menu_rsc, MENU_BAR_INFOBAR, CHECK, app->aes_global);
 		
 		WinFile_Calc_Areas( win, &full_area, &file_area, app);
@@ -357,7 +361,6 @@ void show_infobar( WINDOW *win, APPVar *app)
 
 	WinFile_Slider( win, ( int32)file_area.g_h, app);
 }
-
 
 
 /*==================================================================================*
@@ -375,45 +378,11 @@ void show_infobar( WINDOW *win, APPVar *app)
 {
 	toggle_win_bar( win, WS_TABBAR, MENU_BAR_TABBAR, app);
 }
-// void show_tabbar( WINDOW *win, APPVar *app)
-// {
-// 	GRECT file_area, full_area;
-// 	int16 height;
-	
-// 	if( !win || ( win->handle == 0))
-// 		return;
-	
-// 	if( win->status & WS_TABBAR)
-// 	{
-// 		win->status &= ~WS_TABBAR;
-// 		mt_menu_icheck( app->menu_rsc, MENU_BAR_TABBAR, UNCHECK, app->aes_global);
-// 		WinFile_Calc_Areas( win, &full_area, &file_area, app);
-// 		height = file_area.g_h;	
-		
-// 	}
-// 	else
-// 	{
-// 		WinFile_Calc_Areas( win, &full_area, &file_area, app);
-// 		height = file_area.g_h - TABBAR_HEIGHT;
-// 		win->status |= WS_TABBAR;
-// 		mt_menu_icheck( app->menu_rsc, MENU_BAR_TABBAR, CHECK, app->aes_global);
-// 	}
-	
-// 	file_area.g_y += file_area.g_h - TABBAR_HEIGHT;
-// 	file_area.g_h = TABBAR_HEIGHT;
-	
-// 	*(GRECT*)&app->aes_buff[4] = file_area;
-// 	win->WinRedraw( win, app);	
-	
-// 	if( win->status & WS_INFOBAR)
-// 		redraw_infobar( win, &full_area, app);
-	
-// 	WinFile_Slider( win, ( int32)height, app);
-// }
 
 void toggle_win_bar( WINDOW *win, int32 flag, int16 menu_item, APPVar *app)
 {
 	GRECT full_area, file_area;
+	boolean is_active;
 
 	if( !win || ( win->handle == 0))
 		return;
@@ -421,13 +390,24 @@ void toggle_win_bar( WINDOW *win, int32 flag, int16 menu_item, APPVar *app)
 	if( win->status & flag)
 	{
 		win->status &= ~flag;
+		is_active = FALSE;
 		mt_menu_icheck( app->menu_rsc, menu_item, UNCHECK, app->aes_global);
 	}
 	else
 	{
 		win->status |= flag;
+		is_active = TRUE;
 		mt_menu_icheck( app->menu_rsc, menu_item, CHECK, app->aes_global);
 	}
+
+	if( flag == WS_TOOLBAR)
+		app->pref.show_toolbar = is_active;
+	else if( flag == WS_PATHBAR)
+		app->pref.show_pathbar = is_active;
+	else if( flag == WS_SIDEBAR)
+		app->pref.show_sidebar = is_active;
+	else if( flag == WS_TABBAR)
+		app->pref.show_tabbar = is_active;
 
 	WinFile_Calc_Areas( win, &full_area, &file_area, app);
 
