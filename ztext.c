@@ -244,20 +244,22 @@ void dostime_to_text( char *txt, uint32 *file_time, uint16 current_date, APPVar 
 {
 	_DATETIME *ftime = (_DATETIME *)file_time;
 	static char *month[] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
-	int16 current_day, current_month, current_year;
+	int16 current_day, current_month, current_year, m_idx;
 	
 	current_day = current_date & 31;
 	current_month = ( current_date >> 5) & 15;
 	current_year = ( current_date >> 9) & 127;
-	
-	// TODO: yesterday for the 31-10-2010 if we are the 01-11-2010
+
+	m_idx = ( ftime->month & 0x0f) - 1;
+	if( m_idx < 0 || m_idx > 11)
+		m_idx = 0;
 	
 	if(( ftime->day == current_day) && ( ftime->month == current_month) && ( ftime->year == current_year))
-		sprintf( txt, "%s, %.2d:%.2d", app->file_today, ftime->hour, ftime->minute);
+		snprintf( txt, sizeof(((Entry *)0)->tdate), "%s, %.2d:%.2d", app->file_today ? app->file_today : "Today", ftime->hour, ftime->minute);
 	else if(( ftime->day == current_day - 1) && ( ftime->month == current_month) && ( ftime->year == current_year))
-		sprintf( txt, "%s, %.2d:%.2d", app->file_yesterday, ftime->hour, ftime->minute);
+		snprintf( txt, sizeof(((Entry *)0)->tdate), "%s, %.2d:%.2d", app->file_yesterday ? app->file_yesterday : "Yesterday", ftime->hour, ftime->minute);
 	else
-		sprintf( txt, "%d %s %d, %.2d:%.2d", ftime->day, month[( ftime->month & 0x0f) - 1], 1980 + ftime->year, ftime->hour, ftime->minute);
+		snprintf( txt, sizeof(((Entry *)0)->tdate), "%d %s %d, %.2d:%.2d", ftime->day, month[m_idx], 1980 + ftime->year, ftime->hour, ftime->minute);
 }
 
 

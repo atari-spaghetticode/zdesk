@@ -6,6 +6,8 @@
 #include "icon/icon.h"
 #include "misc.h"
 
+extern int16 smooth_resize( MFDB *source_image, MFDB *resized_image, APPVar *app);
+
 static int16 __CDECL redraw_desktop(PARMBLK *pblk)
 {
 	int16 x, y;
