@@ -12,7 +12,7 @@ void show_as_list( WINDOW *win, APPVar *app);
 void show_as_icon( WINDOW *win, APPVar *app);
 void show_infobar( WINDOW *win, APPVar *app);
 void show_tabbar( WINDOW *win, APPVar *app);
-
+void toggle_win_bar( WINDOW *win, int32 flag, int16 menu_item, APPVar *app);
 	
 #ifdef __cplusplus
 }

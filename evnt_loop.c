@@ -71,6 +71,15 @@ void EvntLoop( APPVar *app)
 				
 				switch( app->aes_buff[4])
 				{
+					case MENU_BAR_TOOLBAR:
+						toggle_win_bar( win, WS_TOOLBAR, MENU_BAR_TOOLBAR, app);
+						break;
+					case MENU_BAR_PATHBAR:
+						toggle_win_bar( win, WS_PATHBAR, MENU_BAR_PATHBAR, app);
+						break;
+					case MENU_BAR_SIDEBAR:
+						toggle_win_bar( win, WS_SIDEBAR, MENU_BAR_SIDEBAR, app);
+						break;
 					case MENU_BAR_ABOUT:
 						open_about_box( app);
 						break;					

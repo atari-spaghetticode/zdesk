@@ -18,22 +18,21 @@
 
 void WinFile_Calc_Areas( WINDOW *win, GRECT *full_area, GRECT *file_area, APPVar *app)
 {
-	if( full_area)
-	{	
-		mt_wind_get_grect( win->handle, WF_WORKXYWH, full_area, app->aes_global);
+	GRECT work, dummy_file;
+	int16 sb_width = ( win->status & WS_SIDEBAR) ? win->sidebar_width : 0;
 
-		file_area->g_x = full_area->g_x + win->sidebar_width;
-		file_area->g_y = full_area->g_y;
-		file_area->g_w = full_area->g_w - win->sidebar_width;	
-		file_area->g_h = full_area->g_h;
-	}
-	else 
-	{
-		mt_wind_get_grect( win->handle, WF_WORKXYWH, file_area, app->aes_global);
-		
-		file_area->g_x += win->sidebar_width;
-		file_area->g_w -= win->sidebar_width;	
-	}
+	if( !file_area)
+		file_area = &dummy_file;
+
+	mt_wind_get_grect( win->handle, WF_WORKXYWH, &work, app->aes_global);
+
+	if( full_area)
+		*full_area = work;
+
+	file_area->g_x = work.g_x + sb_width;
+	file_area->g_y = work.g_y;
+	file_area->g_w = work.g_w - sb_width;	
+	file_area->g_h = work.g_h;
 
 	if( win->status & WS_INFOBAR)
 		file_area->g_h -= INFOBAR_HEIGHT;	
